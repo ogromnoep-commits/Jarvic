@@ -3,16 +3,13 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Unzip project
         run: unzip -q jarvis-stage1-v2.zip
-
       - name: Download Vosk model
         working-directory: jarvis
         run: |
@@ -22,27 +19,22 @@ jobs:
           mv model_tmp/vosk-model-small-ru-0.22 app/src/main/assets/model-ru
           cat /proc/sys/kernel/random/uuid > app/src/main/assets/model-ru/uuid
           rm -rf model.zip model_tmp
-
       - name: Download fonts
         working-directory: jarvis
         run: |
           mkdir -p app/src/main/assets/fonts
           curl -fL -o app/src/main/assets/fonts/Play-Regular.ttf https://github.com/google/fonts/raw/main/ofl/play/Play-Regular.ttf || true
           curl -fL -o app/src/main/assets/fonts/Play-Bold.ttf https://github.com/google/fonts/raw/main/ofl/play/Play-Bold.ttf || true
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-
       - name: Build debug APK
         working-directory: jarvis
         run: gradle :app:assembleDebug --no-daemon
-
       - uses: actions/upload-artifact@v4
         with:
           name: jarvis-debug-apk
