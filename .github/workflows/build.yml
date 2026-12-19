@@ -10,6 +10,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip project
         run: unzip -q jarvis-stage1-v2.zip
+      - name: Fix fonts code
+        run: sed -i -E 's/Font\(am, ("fonts\/[A-Za-z-]+\.ttf"),/Font(\1, am,/' jarvis/app/src/main/java/com/jarvis/assistant/ui/theme/Fonts.kt
       - name: Download Vosk model
         working-directory: jarvis
         run: |
