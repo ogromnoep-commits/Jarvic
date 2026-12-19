@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,7 +39,10 @@ jobs:
       - name: Build debug APK
         working-directory: jarvis
         run: gradle :app:assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: jarvis-debug-apk
-          path: jarvis/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp jarvis/app/build/outputs/apk/debug/app-debug.apk jarvis.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest jarvis.apk --title "JARVIS" --notes "Debug APK"
